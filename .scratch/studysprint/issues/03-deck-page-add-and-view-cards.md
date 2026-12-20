@@ -15,3 +15,7 @@
 - [x] The deck's card count on the dashboard reflects the new card
 - [x] `validateCard` is written test-first with Vitest, covering at least: empty front, whitespace-only back, 201-character back rejected, 200 characters accepted, trimming
 - [x] Database access stays in server code
+
+## Comments
+
+- Change requested after ticket 04 testing: the deck page groups cards under one heading per box ("Box 2 · 3 cards"), box 1 first, oldest first within a box, empty boxes hidden. Built on branch `ticket-4` (`feat: group deck cards by box`) with `groupByBox` tested in `lib/leitner.test.ts`. Spec updated to match.

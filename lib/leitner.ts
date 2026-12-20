@@ -18,3 +18,16 @@ export function studyOrder<T extends { box: number; createdAt: string }>(cards: 
     (a, b) => a.box - b.box || Date.parse(a.createdAt) - Date.parse(b.createdAt),
   );
 }
+
+/** Cards grouped by box, box 1 first, oldest first within a box. Empty boxes are left out. */
+export function groupByBox<T extends { box: number; createdAt: string }>(
+  cards: T[],
+): { box: number; cards: T[] }[] {
+  const groups: { box: number; cards: T[] }[] = [];
+  for (const card of studyOrder(cards)) {
+    const last = groups.at(-1);
+    if (last?.box === card.box) last.cards.push(card);
+    else groups.push({ box: card.box, cards: [card] });
+  }
+  return groups;
+}

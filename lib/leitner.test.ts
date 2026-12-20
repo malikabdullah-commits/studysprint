@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { isBox, nextBox, studyOrder } from "./leitner";
+import { groupByBox, isBox, nextBox, studyOrder } from "./leitner";
+
+describe("groupByBox", () => {
+  const card = (id: string, box: number, createdAt: string) => ({ id, box, createdAt });
+
+  it("groups cards into boxes from 1 up, oldest first, skipping empty boxes", () => {
+    const cards = [
+      card("b2-new", 2, "2026-01-03T00:00:00Z"),
+      card("b1", 1, "2026-01-02T00:00:00Z"),
+      card("b2-old", 2, "2026-01-01T00:00:00Z"),
+    ];
+    const groups = groupByBox(cards).map((g) => ({ box: g.box, ids: g.cards.map((c) => c.id) }));
+    expect(groups).toEqual([
+      { box: 1, ids: ["b1"] },
+      { box: 2, ids: ["b2-old", "b2-new"] },
+    ]);
+  });
+
+  it("returns no groups for no cards", () => {
+    expect(groupByBox([])).toEqual([]);
+  });
+});
 
 describe("isBox", () => {
   it("accepts whole numbers 1 to 5 only", () => {
