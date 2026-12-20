@@ -141,6 +141,7 @@ Validation rules
 - **leitner** tests: box 2 correct → 3; box 5 correct → 5; box 4 wrong → 1; box 1 wrong → 1; boxes [3, 1, 2] → box-1 card first; same box ordered by created_at.
 - **validate** tests: empty front → "Front is required"; whitespace-only back → "Back is required"; 201-character back rejected; 200 characters accepted; values are trimmed; empty deck name → "Name is required"; 81-character name rejected.
 - The data-access module and UI are checked by hand (`npm run dev`) and on the live Vercel URL, not with automated tests, to fit the 2-hour budget.
+- A GitHub Actions workflow (`.github/workflows/test.yml`) runs `npm test` on every push, on any branch. It needs no secrets, because the tests mock the database.
 - No prior art yet: this is a new repo.
 
 ## Out of Scope

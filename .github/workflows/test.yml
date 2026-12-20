@@ -1,0 +1,21 @@
+# Runs the Vitest suite on every push, to any branch.
+# The tests mock the database, so no Supabase keys or other secrets are needed here.
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
