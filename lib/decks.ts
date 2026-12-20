@@ -27,6 +27,17 @@ export async function listDecks(): Promise<DeckSummary[]> {
   }));
 }
 
+/** One deck by id, or null if there's no such deck. `id` must already be a valid UUID. */
+export async function getDeck(id: string): Promise<{ id: string; name: string } | null> {
+  const { data, error } = await getSupabase()
+    .from("decks")
+    .select("id, name")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load deck: ${error.message}`);
+  return data;
+}
+
 /**
  * Insert a deck. `name` must already be validated and trimmed.
  * The unique index on lower(name) rejects names that differ only by case.
