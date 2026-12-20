@@ -30,6 +30,7 @@ cards in lower boxes are shown first. Progress is saved to Supabase after every 
 9. As a student, I want an error when a deck with the same name already exists (ignoring case and spaces), so that my deck list has no duplicates.
 10. As a student, I want to open a deck and see all its cards, so that I can review what's in it.
 11a. As a student, I want the deck's cards grouped under one heading per box, so that I can see at a glance which cards I know well and which I don't.
+11b. As a student, I want each box to say what it means (for example "2 in a row"), so that I understand why a card is in it.
 11. As a student, I want to add a card with a front and a back, so that I can build my deck.
 12. As a student, I want an error when the front or back is empty, so that every card is complete.
 13. As a student, I want an error when the front or back is over 200 characters, so that cards stay short.
@@ -61,6 +62,7 @@ Card creation
 - Saving a card with a 201-character front shows "Front must be 200 characters or less" (same for back with "Back …"); 200 characters is accepted.
 - A saved card appears in the deck's card list, is in box 1, and the deck's card count on the dashboard goes up by 1.
 - The deck page shows a row of the five boxes with how many cards are in each (empty boxes show 0).
+- Each box in the row shows a short label (Box 1 "New or missed", Box 2 "1 right", Box 3 "2 in a row", Box 4 "3 in a row", Box 5 "Mastered"), with the rule written under the row, and each box section in the card list shows a one-sentence description of that box. The wording comes from one `boxInfo(box)` table in the leitner module.
 - The deck page groups cards under one heading per box ("Box 2 · 3 cards"), box 1 first, oldest first within a box; boxes with no cards are not shown.
 
 Study mode

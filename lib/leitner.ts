@@ -45,3 +45,24 @@ export function nextSessionOrder<T extends { id: string; box: number; createdAt:
 ): T[] {
   return studyOrder(cards.map((c) => ({ ...c, box: savedBoxes.get(c.id) ?? c.box })));
 }
+
+/** A box's short label (under its count) and one-sentence description (on the card list). */
+export type BoxInfo = { label: string; description: string };
+
+/** The rule, in words, written under the five-box row. */
+export const BOX_RULE = "Get a card right and it moves up a box. Miss it and it goes back to Box 1.";
+
+/** What each box means. A card's box counts its right answers in a row, since a miss sends it to box 1. */
+const BOX_INFO: Record<number, BoxInfo> = {
+  1: { label: "New or missed", description: "New cards and cards you missed, studied first." },
+  2: { label: "1 right", description: "Right once since it was added or last missed." },
+  3: { label: "2 in a row", description: "Right twice in a row." },
+  4: { label: "3 in a row", description: "Right three times in a row." },
+  5: { label: "Mastered", description: "Right four or more times in a row, and stays here until you miss it." },
+};
+
+/** The short label and description for a box from 1 to 5. Throws for anything else. */
+export function boxInfo(box: number): BoxInfo {
+  if (!isBox(box)) throw new Error(`Not a box: ${box}`);
+  return BOX_INFO[box];
+}

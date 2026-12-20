@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { boxCounts, groupByBox, isBox, nextBox, nextSessionOrder, studyOrder } from "./leitner";
+import {
+  MAX_BOX,
+  MIN_BOX,
+  boxCounts,
+  boxInfo,
+  groupByBox,
+  isBox,
+  nextBox,
+  nextSessionOrder,
+  studyOrder,
+} from "./leitner";
 
 describe("nextSessionOrder", () => {
   const card = (id: string, box: number, createdAt: string) => ({ id, box, createdAt });
@@ -105,5 +115,29 @@ describe("studyOrder", () => {
     const cards = [card("b", 2, "2026-01-01T00:00:00Z"), card("a", 1, "2026-01-01T00:00:00Z")];
     studyOrder(cards);
     expect(cards.map((c) => c.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("boxInfo", () => {
+  it("gives every box from 1 to 5 a label and a description", () => {
+    for (let box = MIN_BOX; box <= MAX_BOX; box++) {
+      expect(boxInfo(box).label.length).toBeGreaterThan(0);
+      expect(boxInfo(box).description.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("says box 1 holds missed cards and is studied first", () => {
+    expect(boxInfo(1).description).toMatch(/missed/i);
+    expect(boxInfo(1).description).toMatch(/first/i);
+  });
+
+  it("says box 5 needs four or more right answers in a row", () => {
+    expect(boxInfo(5).description).toMatch(/four or more/i);
+  });
+
+  it("throws for a box outside 1 to 5", () => {
+    expect(() => boxInfo(0)).toThrow();
+    expect(() => boxInfo(6)).toThrow();
+    expect(() => boxInfo(2.5)).toThrow();
   });
 });
