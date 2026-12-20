@@ -31,3 +31,9 @@ export function groupByBox<T extends { box: number; createdAt: string }>(
   }
   return groups;
 }
+
+/** How many cards sit in each of the five boxes, empty boxes included. */
+export function boxCounts(cards: { box: number }[]): { box: number; count: number }[] {
+  const boxes = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, (_, i) => MIN_BOX + i);
+  return boxes.map((box) => ({ box, count: cards.filter((c) => c.box === box).length }));
+}

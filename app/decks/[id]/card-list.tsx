@@ -1,37 +1,30 @@
+import { plural } from "@/app/ui";
 import type { Card } from "@/lib/cards";
 import { groupByBox } from "@/lib/leitner";
 
-/** The deck's cards, one section per Leitner box (box 1 first, empty boxes left out). */
+/** The deck's cards, one divider-tab section per Leitner box (box 1 first, empty boxes left out). */
 export function CardList({ cards }: { cards: Card[] }) {
   if (cards.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-neutral-600">
-        No cards yet. Add your first card above.
+      <p className="rounded-xl border-2 border-dashed border-ink/15 p-8 text-center text-pencil">
+        No cards yet. Add your first card above, then study the deck.
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {groupByBox(cards).map((group) => (
-        <section key={group.box} aria-labelledby={`box-${group.box}`} className="flex flex-col gap-2">
-          <h2 id={`box-${group.box}`} className="font-semibold">
-            Box {group.box}{" "}
-            <span className="font-normal text-neutral-600">
-              · {group.cards.length} {group.cards.length === 1 ? "card" : "cards"}
-            </span>
+        <section key={group.box} aria-labelledby={`box-${group.box}`}>
+          <h2 id={`box-${group.box}`} className="flex items-baseline gap-3">
+            <span className="rounded-t-lg bg-ink px-4 pt-1.5 pb-1 font-bold text-white">Box {group.box}</span>
+            <span className="text-pencil">{plural(group.cards.length, "card")}</span>
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-ink/10 rounded-b-xl rounded-tr-xl border-2 border-ink bg-card">
             {group.cards.map((card) => (
-              <li key={card.id} className="grid gap-2 rounded-lg border border-neutral-200 p-3 sm:grid-cols-2">
-                <p className="break-words">
-                  <span className="block text-xs uppercase text-neutral-500">Front</span>
-                  {card.front}
-                </p>
-                <p className="break-words">
-                  <span className="block text-xs uppercase text-neutral-500">Back</span>
-                  {card.back}
-                </p>
+              <li key={card.id} className="grid gap-1 px-4 py-3 sm:grid-cols-2 sm:gap-6">
+                <p className="font-semibold break-words">{card.front}</p>
+                <p className="break-words text-pencil">{card.back}</p>
               </li>
             ))}
           </ul>

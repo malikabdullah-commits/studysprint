@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { groupByBox, isBox, nextBox, studyOrder } from "./leitner";
+import { boxCounts, groupByBox, isBox, nextBox, studyOrder } from "./leitner";
+
+describe("boxCounts", () => {
+  it("counts cards in each of the five boxes, including empty ones", () => {
+    const cards = [{ box: 1 }, { box: 3 }, { box: 1 }, { box: 5 }];
+    expect(boxCounts(cards)).toEqual([
+      { box: 1, count: 2 },
+      { box: 2, count: 0 },
+      { box: 3, count: 1 },
+      { box: 4, count: 0 },
+      { box: 5, count: 1 },
+    ]);
+  });
+});
 
 describe("groupByBox", () => {
   const card = (id: string, box: number, createdAt: string) => ({ id, box, createdAt });

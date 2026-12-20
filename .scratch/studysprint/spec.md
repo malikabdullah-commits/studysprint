@@ -60,6 +60,7 @@ Card creation
 - Saving a card with an empty or whitespace-only back shows "Back is required".
 - Saving a card with a 201-character front shows "Front must be 200 characters or less" (same for back with "Back …"); 200 characters is accepted.
 - A saved card appears in the deck's card list, is in box 1, and the deck's card count on the dashboard goes up by 1.
+- The deck page shows a row of the five boxes with how many cards are in each (empty boxes show 0).
 - The deck page groups cards under one heading per box ("Box 2 · 3 cards"), box 1 first, oldest first within a box; boxes with no cards are not shown.
 
 Study mode
@@ -76,7 +77,7 @@ Study mode
 
 Screens
 - `/` Dashboard: "New deck" form, grid of deck tiles (name, card count, Open, Study), empty state. No statistics or charts.
-- `/decks/[id]` Deck page: cards grouped by box (one section per non-empty box, box 1 first, oldest first within a box), "Add card" form, Study button. Grouping is a pure `groupByBox(cards)` in the leitner module, sharing `studyOrder`'s ordering.
+- `/decks/[id]` Deck page: cards grouped by box (one section per non-empty box, box 1 first, oldest first within a box), "Add card" form, Study button. Grouping is a pure `groupByBox(cards)` in the leitner module, sharing `studyOrder`'s ordering. Above the list, a five-box row shows the count per box from a pure `boxCounts(cards)` (stretch goal: cards per box, per deck).
 - `/decks/[id]/study` Study mode: one card at a time, Show answer → Got it / Missed it, then the session summary.
 
 Server boundary

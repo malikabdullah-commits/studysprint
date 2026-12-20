@@ -1,50 +1,45 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { fieldError, primaryButton, secondaryButton } from "@/app/ui";
+import { studyOrder } from "@/lib/leitner";
 import { answerCardAction } from "./actions";
+import { FlipCard } from "./flip-card";
+import { SessionSummary } from "./session-summary";
 
-export type StudyCard = { id: string; front: string; back: string };
-type SessionProps = { deckId: string; cards: StudyCard[] };
-
-/**
- * Next keeps recently visited pages alive (React Activity), which would bring back a
- * finished session. bfcacheId changes on every link/push navigation, so keying on it
- * starts a fresh session each time "Study" is clicked, while browser Back/Forward
- * still restores the session in progress.
- */
-export function StudySession(props: SessionProps) {
-  const { bfcacheId } = useRouter();
-  return <Session key={bfcacheId} {...props} />;
-}
+export type StudyCard = { id: string; front: string; back: string; box: number; createdAt: string };
 
 /**
- * One pass through the deck. `cards` arrive already in study order and that
- * order is fixed for the session, so each card is shown exactly once.
+ * One pass through the deck. `cards` arrive already in study order and that order is
+ * fixed for the session, so each card is shown exactly once. The page wraps this in
+ * FreshOnNavigate so clicking "Study" always starts a new session.
  */
-function Session({ deckId, cards: initialCards }: SessionProps) {
+export function StudySession({ deckId, cards: initialCards }: { deckId: string; cards: StudyCard[] }) {
   // Freeze the order: saving an answer refreshes the page on the server, which
   // sends a re-sorted list; ignoring it keeps each card shown exactly once.
-  const [cards] = useState(initialCards);
+  const [cards, setCards] = useState(initialCards);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [counts, setCounts] = useState({ gotIt: 0, missedIt: 0 });
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
+  // New boxes the server saved this session, used to order the next session.
+  const savedBoxes = useRef(new Map<string, number>());
+  const actionButton = useRef<HTMLButtonElement>(null);
+
+  // Keep keyboard focus on the main button so Space/Enter flips and answers.
+  useEffect(() => actionButton.current?.focus(), [index, revealed]);
+
+  function studyAgain() {
+    const updated = cards.map((c) => ({ ...c, box: savedBoxes.current.get(c.id) ?? c.box }));
+    savedBoxes.current.clear();
+    setCards(studyOrder(updated));
+    setCounts({ gotIt: 0, missedIt: 0 });
+    setIndex(0);
+  }
 
   if (index >= cards.length) {
-    return (
-      <section className="flex flex-col items-center gap-4 rounded-lg border border-neutral-200 p-8 text-center">
-        <h2 className="text-2xl font-bold">Session complete</h2>
-        <p className="text-neutral-700">
-          Got it: {counts.gotIt} · Missed it: {counts.missedIt}
-        </p>
-        <Link href={`/decks/${deckId}`} className="rounded-md bg-neutral-900 px-4 py-2 text-white">
-          Back to deck
-        </Link>
-      </section>
-    );
+    return <SessionSummary deckId={deckId} {...counts} onStudyAgain={studyAgain} />;
   }
 
   const card = cards[index];
@@ -58,8 +53,9 @@ function Session({ deckId, cards: initialCards }: SessionProps) {
           setError(result.error);
           return;
         }
+        savedBoxes.current.set(card.id, result.box);
       } catch {
-        setError("Couldn't save your answer. Check your connection and try again.");
+        setError("Your answer wasn't saved. Check your connection and try again.");
         return;
       }
       setCounts((c) => (correct ? { ...c, gotIt: c.gotIt + 1 } : { ...c, missedIt: c.missedIt + 1 }));
@@ -69,38 +65,53 @@ function Session({ deckId, cards: initialCards }: SessionProps) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-sm text-neutral-600">
-        Card {index + 1} of {cards.length}
-      </p>
-      <div className="flex min-h-48 flex-col justify-center gap-4 rounded-lg border border-neutral-200 p-6 text-center">
-        <p className="break-words text-xl font-semibold">{card.front}</p>
-        {revealed && <p className="break-words border-t border-neutral-200 pt-4 text-lg">{card.back}</p>}
+    <section className="flex flex-col gap-5">
+      <div className="flex items-center gap-3">
+        <p className="shrink-0 text-pencil">
+          Card {index + 1} of {cards.length}
+        </p>
+        <div
+          role="progressbar"
+          aria-label="Session progress"
+          aria-valuemin={0}
+          aria-valuemax={cards.length}
+          aria-valuenow={index}
+          className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10"
+        >
+          <div className="h-full bg-ballpoint transition-[width]" style={{ width: `${(index / cards.length) * 100}%` }} />
+        </div>
       </div>
+
+      <FlipCard key={card.id} front={card.front} back={card.back} flipped={revealed} />
+
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className={fieldError}>
           {error}
         </p>
       )}
+
       {revealed ? (
         <div className="grid grid-cols-2 gap-3">
           <button
+            type="button"
             onClick={() => answer(false)}
             disabled={saving}
-            className="rounded-md border border-neutral-300 px-4 py-3 disabled:opacity-60"
+            className={`${secondaryButton} border-redpen/40 py-4 text-lg text-redpen hover:border-redpen`}
           >
             Missed it
           </button>
           <button
+            ref={actionButton}
+            type="button"
             onClick={() => answer(true)}
             disabled={saving}
-            className="rounded-md bg-neutral-900 px-4 py-3 text-white disabled:opacity-60"
+            className={`${primaryButton} py-4 text-lg`}
           >
             Got it
           </button>
         </div>
       ) : (
-        <button onClick={() => setRevealed(true)} className="rounded-md bg-neutral-900 px-4 py-3 text-white">
+        <button ref={actionButton} type="button" onClick={() => setRevealed(true)} className={`${primaryButton} py-4 text-lg`}>
           Show answer
         </button>
       )}
