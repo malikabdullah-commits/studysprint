@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { primaryButton, secondaryButton } from "@/app/ui";
 
 /** End of a session: how it went, and where to go next. */
@@ -13,6 +16,10 @@ export function SessionSummary({
   missedIt: number;
   onStudyAgain: () => void;
 }) {
+  // Move focus here when the session ends so keyboard users land on the next step.
+  const studyAgainButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => studyAgainButton.current?.focus(), []);
+
   return (
     <section className="index-card flex flex-col items-center gap-6 rounded-2xl px-6 pt-3 pb-8 text-center">
       <h2 className="flex h-9 items-end self-start pb-1.5 text-sm text-pencil">Session complete</h2>
@@ -30,7 +37,7 @@ export function SessionSummary({
         Cards you got moved up a box. Cards you missed went back to box 1 and come first next time.
       </p>
       <div className="flex w-full max-w-sm flex-col gap-2 sm:flex-row">
-        <button type="button" onClick={onStudyAgain} className={`${primaryButton} flex-1`}>
+        <button ref={studyAgainButton} type="button" onClick={onStudyAgain} className={`${primaryButton} flex-1`}>
           Study again
         </button>
         <Link href={`/decks/${deckId}`} className={`${secondaryButton} flex-1`}>

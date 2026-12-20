@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { listDecks } from "@/lib/decks";
-import { plural, primaryButton, secondaryButton } from "./ui";
+import { plural } from "@/lib/format";
+import { primaryButton, secondaryButton } from "./ui";
 
 /** Deck tiles, read fresh from the database on every request. */
 export async function DeckList() {

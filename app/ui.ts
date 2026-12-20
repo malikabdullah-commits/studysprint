@@ -11,7 +11,3 @@ export const field =
   "w-full rounded-lg border-2 border-ink/15 bg-card px-3 py-2 text-ink placeholder:text-pencil/70 aria-[invalid=true]:border-redpen";
 
 export const fieldError = "text-sm font-semibold text-redpen";
-
-export function plural(count: number, word: string): string {
-  return `${count} ${count === 1 ? word : `${word}s`}`;
-}

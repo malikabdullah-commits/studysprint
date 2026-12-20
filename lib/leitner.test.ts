@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { boxCounts, groupByBox, isBox, nextBox, studyOrder } from "./leitner";
+import { boxCounts, groupByBox, isBox, nextBox, nextSessionOrder, studyOrder } from "./leitner";
+
+describe("nextSessionOrder", () => {
+  const card = (id: string, box: number, createdAt: string) => ({ id, box, createdAt });
+
+  it("re-orders cards using the boxes saved this session", () => {
+    const cards = [
+      card("a", 1, "2026-01-01T00:00:00Z"),
+      card("b", 1, "2026-01-02T00:00:00Z"),
+      card("c", 3, "2026-01-03T00:00:00Z"),
+    ];
+    // a was answered right (box 2), c was missed (box 1), b wasn't answered.
+    const saved = new Map([["a", 2], ["c", 1]]);
+    const next = nextSessionOrder(cards, saved);
+    expect(next.map((x) => [x.id, x.box])).toEqual([["b", 1], ["c", 1], ["a", 2]]);
+  });
+
+  it("includes every card exactly once", () => {
+    const cards = [card("a", 2, "2026-01-01T00:00:00Z"), card("b", 1, "2026-01-02T00:00:00Z")];
+    expect(nextSessionOrder(cards, new Map()).map((x) => x.id).sort()).toEqual(["a", "b"]);
+  });
+});
 
 describe("boxCounts", () => {
   it("counts cards in each of the five boxes, including empty ones", () => {

@@ -1,4 +1,4 @@
-import { plural } from "@/app/ui";
+import { plural } from "@/lib/format";
 import type { Card } from "@/lib/cards";
 import { groupByBox } from "@/lib/leitner";
 

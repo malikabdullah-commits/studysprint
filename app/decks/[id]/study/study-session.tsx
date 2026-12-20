@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { fieldError, primaryButton, secondaryButton } from "@/app/ui";
-import { studyOrder } from "@/lib/leitner";
+import { nextSessionOrder } from "@/lib/leitner";
 import { answerCardAction } from "./actions";
 import { FlipCard } from "./flip-card";
 import { SessionSummary } from "./session-summary";
@@ -15,8 +15,8 @@ export type StudyCard = { id: string; front: string; back: string; box: number; 
  * FreshOnNavigate so clicking "Study" always starts a new session.
  */
 export function StudySession({ deckId, cards: initialCards }: { deckId: string; cards: StudyCard[] }) {
-  // Freeze the order: saving an answer refreshes the page on the server, which
-  // sends a re-sorted list; ignoring it keeps each card shown exactly once.
+  // The session's cards live in state, so the re-sorted list the server sends after each
+  // saved answer is ignored. Only "Study again" replaces them, starting a new pass.
   const [cards, setCards] = useState(initialCards);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -28,12 +28,13 @@ export function StudySession({ deckId, cards: initialCards }: { deckId: string; 
   const actionButton = useRef<HTMLButtonElement>(null);
 
   // Keep keyboard focus on the main button so Space/Enter flips and answers.
-  useEffect(() => actionButton.current?.focus(), [index, revealed]);
+  // `saving` is included so focus comes back after a failed save re-enables the button.
+  useEffect(() => actionButton.current?.focus(), [index, revealed, saving]);
 
   function studyAgain() {
-    const updated = cards.map((c) => ({ ...c, box: savedBoxes.current.get(c.id) ?? c.box }));
+    const next = nextSessionOrder(cards, savedBoxes.current);
     savedBoxes.current.clear();
-    setCards(studyOrder(updated));
+    setCards(next);
     setCounts({ gotIt: 0, missedIt: 0 });
     setIndex(0);
   }
@@ -83,6 +84,10 @@ export function StudySession({ deckId, cards: initialCards }: { deckId: string; 
       </div>
 
       <FlipCard key={card.id} front={card.front} back={card.back} flipped={revealed} />
+      {/* Focus moves to "Got it" on reveal, so announce the answer for screen readers. */}
+      <p aria-live="polite" className="sr-only">
+        {revealed ? `Answer: ${card.back}` : ""}
+      </p>
 
       {error && (
         <p role="alert" className={fieldError}>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { FreshOnNavigate } from "@/app/fresh-on-navigate";
-import { plural, primaryButton } from "@/app/ui";
+import { primaryButton } from "@/app/ui";
+import { plural } from "@/lib/format";
 import { AddCardForm } from "./add-card-form";
 import { BoxRail } from "./box-rail";
 import { CardList } from "./card-list";
@@ -32,13 +33,11 @@ async function DeckDetail({ params }: { params: Promise<{ id: string }> }) {
             <h1 className="text-[2.5rem] leading-tight font-bold tracking-tight break-words">{deck.name}</h1>
             <p className="text-pencil">{plural(cards.length, "card")}</p>
           </div>
-          {cards.length > 0 && (
-            <Link href={`/decks/${deck.id}/study`} className={`${primaryButton} px-6`}>
-              Study this deck
-            </Link>
-          )}
+          <Link href={`/decks/${deck.id}/study`} className={`${primaryButton} px-6`}>
+            Study this deck
+          </Link>
         </div>
-        {cards.length > 0 && <BoxRail cards={cards} />}
+        <BoxRail cards={cards} />
       </header>
       <FreshOnNavigate>
         <AddCardForm deckId={deck.id} />

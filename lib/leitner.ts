@@ -37,3 +37,11 @@ export function boxCounts(cards: { box: number }[]): { box: number; count: numbe
   const boxes = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, (_, i) => MIN_BOX + i);
   return boxes.map((box) => ({ box, count: cards.filter((c) => c.box === box).length }));
 }
+
+/** Order for the next session, using the boxes saved this session (cards not answered keep their box). */
+export function nextSessionOrder<T extends { id: string; box: number; createdAt: string }>(
+  cards: T[],
+  savedBoxes: ReadonlyMap<string, number>,
+): T[] {
+  return studyOrder(cards.map((c) => ({ ...c, box: savedBoxes.get(c.id) ?? c.box })));
+}
