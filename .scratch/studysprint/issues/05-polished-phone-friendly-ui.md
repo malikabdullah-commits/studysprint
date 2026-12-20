@@ -4,17 +4,17 @@
 
 **Blocked by:** 04 (Study mode with Leitner boxes)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A plan listing the components is shown and approved before coding
-- [ ] All three screens share one palette: warm off-white background, one accent colour
-- [ ] Study mode shows a large centred card that flips (animated) from front to back on "Show answer"
-- [ ] "Got it" and "Missed it" are large, clearly distinct buttons
-- [ ] Deck tiles on the dashboard lay out as a responsive grid
-- [ ] Every screen is usable at 375px wide with no horizontal scroll
-- [ ] Validation errors are shown next to the field they belong to
-- [ ] All existing tests still pass, and none are deleted or weakened
-- [ ] No new npm package without asking first
+- [x] A plan listing the components is shown and approved before coding
+- [x] All three screens share one palette: warm off-white background, one accent colour
+- [x] Study mode shows a large centred card that flips (animated) from front to back on "Show answer"
+- [x] "Got it" and "Missed it" are large, clearly distinct buttons
+- [x] Deck tiles on the dashboard lay out as a responsive grid
+- [x] Every screen is usable at 375px wide with no horizontal scroll
+- [x] Validation errors are shown next to the field they belong to
+- [x] All existing tests still pass, and none are deleted or weakened
+- [x] No new npm package without asking first
 
 ## Comments
 
