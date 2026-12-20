@@ -4,12 +4,12 @@
 
 **Blocked by:** 06 (Explain what each box means)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A plan is shown and approved before coding
-- [ ] `.github/workflows/test.yml` runs on every push, on any branch
-- [ ] It installs with `npm ci` and runs `npm test`
-- [ ] No secrets or keys are used or printed by the workflow
-- [ ] The README shows a tests badge linked to the workflow
-- [ ] A push to `ticket-7` shows a green run on GitHub
-- [ ] No new npm package
+- [x] A plan is shown and approved before coding
+- [x] `.github/workflows/test.yml` runs on every push, on any branch
+- [x] It installs with `npm ci` and runs `npm test`
+- [x] No secrets or keys are used or printed by the workflow
+- [x] The README shows a tests badge linked to the workflow
+- [x] A push to `ticket-7` shows a green run on GitHub
+- [x] No new npm package
