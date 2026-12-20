@@ -1,16 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { answerCardAction } from "./actions";
 
 export type StudyCard = { id: string; front: string; back: string };
+type SessionProps = { deckId: string; cards: StudyCard[] };
+
+/**
+ * Next keeps recently visited pages alive (React Activity), which would bring back a
+ * finished session. bfcacheId changes on every link/push navigation, so keying on it
+ * starts a fresh session each time "Study" is clicked, while browser Back/Forward
+ * still restores the session in progress.
+ */
+export function StudySession(props: SessionProps) {
+  const { bfcacheId } = useRouter();
+  return <Session key={bfcacheId} {...props} />;
+}
 
 /**
  * One pass through the deck. `cards` arrive already in study order and that
  * order is fixed for the session, so each card is shown exactly once.
  */
-export function StudySession({ deckId, cards: initialCards }: { deckId: string; cards: StudyCard[] }) {
+function Session({ deckId, cards: initialCards }: SessionProps) {
   // Freeze the order: saving an answer refreshes the page on the server, which
   // sends a re-sorted list; ignoring it keeps each card shown exactly once.
   const [cards] = useState(initialCards);
