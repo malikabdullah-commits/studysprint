@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createDeck, deckNameExists } from "@/lib/decks";
+import { createDeck } from "@/lib/decks";
 import { validateDeckName } from "@/lib/validate";
 
 export type DeckFormState = {
@@ -10,23 +10,21 @@ export type DeckFormState = {
   name?: string;
 };
 
-const DUPLICATE = "A deck with this name already exists";
+const DUPLICATE_NAME_ERROR = "A deck with this name already exists";
 
 export async function createDeckAction(
   _prev: DeckFormState,
   formData: FormData,
 ): Promise<DeckFormState> {
-  const raw = formData.get("name");
-  const typed = typeof raw === "string" ? raw : "";
-  const result = validateDeckName(raw);
-  if (!result.ok) return { error: result.errors.name, name: typed };
+  const formValue = formData.get("name");
+  const submittedName = typeof formValue === "string" ? formValue : "";
 
-  const { name } = result.value;
-  if (await deckNameExists(name)) return { error: DUPLICATE, name: typed };
+  const result = validateDeckName(formValue);
+  if (!result.ok) return { error: result.errors.name, name: submittedName };
 
-  // The unique index still guards against two requests racing past the check above.
-  const created = await createDeck(name);
-  if (!created.ok) return { error: DUPLICATE, name: typed };
+  // Uniqueness (ignoring case) is enforced by the unique index on lower(name).
+  const created = await createDeck(result.value.name);
+  if (!created.ok) return { error: DUPLICATE_NAME_ERROR, name: submittedName };
 
   revalidatePath("/");
   return {};

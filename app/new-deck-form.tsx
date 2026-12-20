@@ -19,7 +19,6 @@ export function NewDeckForm() {
           name="name"
           defaultValue={state.name}
           placeholder="e.g. Spanish verbs"
-          maxLength={200}
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "deck-name-error" : undefined}
           className="rounded-md border border-neutral-300 px-3 py-2"

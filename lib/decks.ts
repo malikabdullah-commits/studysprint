@@ -6,10 +6,9 @@ export type DeckSummary = {
   cardCount: number;
 };
 
-export type CreateDeckResult =
-  | { ok: true; id: string }
-  | { ok: false; reason: "duplicate" };
+export type CreateDeckResult = { ok: true } | { ok: false; reason: "duplicate" };
 
+/** Postgres error code for a unique-constraint violation. */
 const UNIQUE_VIOLATION = "23505";
 
 /** All decks with their card counts, newest first. */
@@ -23,35 +22,20 @@ export async function listDecks(): Promise<DeckSummary[]> {
   return data.map((row) => ({
     id: row.id,
     name: row.name,
+    // Supabase returns an embedded count as [{ count: n }].
     cardCount: (row.cards as { count: number }[])[0]?.count ?? 0,
   }));
 }
 
-/** True if a deck already has this name, ignoring case. */
-export async function deckNameExists(name: string): Promise<boolean> {
-  const { count, error } = await getSupabase()
-    .from("decks")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", escapeLike(name));
-  if (error) throw new Error(`Could not check deck name: ${error.message}`);
-  return (count ?? 0) > 0;
-}
-
-/** Insert a deck. `name` must already be validated and trimmed. */
+/**
+ * Insert a deck. `name` must already be validated and trimmed.
+ * The unique index on lower(name) rejects names that differ only by case.
+ */
 export async function createDeck(name: string): Promise<CreateDeckResult> {
-  const { data, error } = await getSupabase()
-    .from("decks")
-    .insert({ name })
-    .select("id")
-    .single();
+  const { error } = await getSupabase().from("decks").insert({ name });
   if (error) {
     if (error.code === UNIQUE_VIOLATION) return { ok: false, reason: "duplicate" };
     throw new Error(`Could not create deck: ${error.message}`);
   }
-  return { ok: true, id: data.id };
-}
-
-/** Escape LIKE wildcards so ilike does an exact, case-insensitive match. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+  return { ok: true };
 }

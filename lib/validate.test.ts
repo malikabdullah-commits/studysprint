@@ -43,6 +43,15 @@ describe("validateDeckName", () => {
     });
   });
 
+  it("counts characters the way Postgres does (emoji = 1)", () => {
+    const name = "🙂".repeat(80);
+    expect(validateDeckName(name)).toEqual({ ok: true, value: { name } });
+    expect(validateDeckName("🙂".repeat(81))).toEqual({
+      ok: false,
+      errors: { name: "Name must be 80 characters or less" },
+    });
+  });
+
   it("treats a missing value as empty", () => {
     expect(validateDeckName(null)).toEqual({
       ok: false,
