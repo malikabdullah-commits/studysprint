@@ -31,6 +31,28 @@ export async function listCards(deckId: string): Promise<Card[]> {
   }));
 }
 
+/** A card's current box, or null if the card isn't in that deck. Ids must be valid UUIDs. */
+export async function getCardBox(deckId: string, cardId: string): Promise<number | null> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select("box")
+    .eq("id", cardId)
+    .eq("deck_id", deckId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load card: ${error.message}`);
+  return data?.box ?? null;
+}
+
+/** Save a card's new box. `box` must already be a valid box (1 to 5). */
+export async function setCardBox(deckId: string, cardId: string, box: number): Promise<void> {
+  const { error } = await getSupabase()
+    .from("cards")
+    .update({ box })
+    .eq("id", cardId)
+    .eq("deck_id", deckId);
+  if (error) throw new Error(`Could not save card: ${error.message}`);
+}
+
 /** Insert a card in box 1. `front` and `back` must already be validated and trimmed. */
 export async function createCard(
   deckId: string,
