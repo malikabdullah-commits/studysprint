@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { listCards } from "@/lib/cards";
-import { getDeck } from "@/lib/decks";
 import { studyOrder } from "@/lib/leitner";
-import { isDeckId } from "@/lib/validate";
+import { loadDeckWithCards } from "../load-deck";
 import { StudySession } from "./study-session";
 
 export default function StudyPage({ params }: PageProps<"/decks/[id]/study">) {
@@ -19,11 +16,7 @@ export default function StudyPage({ params }: PageProps<"/decks/[id]/study">) {
 
 /** Loads the deck at request time and fixes the session's card order. */
 async function StudyLoader({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!isDeckId(id)) notFound();
-
-  const [deck, cards] = await Promise.all([getDeck(id), listCards(id)]);
-  if (!deck) notFound();
+  const { deck, cards } = await loadDeckWithCards(params);
 
   const deckLink = `/decks/${deck.id}`;
   return (

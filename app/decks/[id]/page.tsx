@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { listCards } from "@/lib/cards";
-import { getDeck } from "@/lib/decks";
-import { isDeckId } from "@/lib/validate";
 import { AddCardForm } from "./add-card-form";
 import { CardList } from "./card-list";
+import { loadDeckWithCards } from "./load-deck";
 
 export default function DeckPage({ params }: PageProps<"/decks/[id]">) {
   return (
@@ -22,11 +19,7 @@ export default function DeckPage({ params }: PageProps<"/decks/[id]">) {
 
 /** Reads the deck id from the URL at request time, then loads the deck and its cards. */
 async function DeckDetail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!isDeckId(id)) notFound();
-
-  const [deck, cards] = await Promise.all([getDeck(id), listCards(id)]);
-  if (!deck) notFound();
+  const { deck, cards } = await loadDeckWithCards(params);
 
   return (
     <>

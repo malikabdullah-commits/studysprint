@@ -45,6 +45,13 @@ describe("answerCardAction", () => {
     expect(result.ok).toBe(false);
   });
 
+  it("refuses to save when the stored box is outside 1 to 5", async () => {
+    mockGetCardBox.mockResolvedValue(7);
+    const result = await answerCardAction(DECK_ID, CARD_ID, true);
+    expect(mockSetCardBox).not.toHaveBeenCalled();
+    expect(result.ok).toBe(false);
+  });
+
   it("treats anything other than true as a wrong answer", async () => {
     mockGetCardBox.mockResolvedValue(3);
     await answerCardAction(DECK_ID, CARD_ID, "yes" as unknown as boolean);

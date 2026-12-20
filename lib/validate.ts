@@ -51,9 +51,10 @@ export function validateCard(input: {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** True if the value is shaped like a deck or card id (a UUID), so it's safe to query by. */
-export function isDeckId(value: unknown): value is string {
+/** True if the value is shaped like a UUID, so it's safe to query by. */
+export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
 
-export const isCardId = isDeckId;
+export const isDeckId = isUuid;
+export const isCardId = isUuid;

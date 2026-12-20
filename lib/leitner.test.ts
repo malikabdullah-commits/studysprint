@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, studyOrder } from "./leitner";
+import { isBox, nextBox, studyOrder } from "./leitner";
+
+describe("isBox", () => {
+  it("accepts whole numbers 1 to 5 only", () => {
+    expect([1, 2, 3, 4, 5].every(isBox)).toBe(true);
+    expect([0, 6, 2.5, NaN].some(isBox)).toBe(false);
+  });
+});
 
 describe("nextBox", () => {
   it("moves a card in box 2 answered correctly to box 3", () => {

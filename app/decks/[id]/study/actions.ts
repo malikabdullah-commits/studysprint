@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCardBox, setCardBox } from "@/lib/cards";
-import { nextBox } from "@/lib/leitner";
+import { isBox, nextBox } from "@/lib/leitner";
 import { isCardId, isDeckId } from "@/lib/validate";
 
 export type AnswerResult = { ok: true; box: number } | { ok: false; error: string };
@@ -24,6 +24,7 @@ export async function answerCardAction(
   if (box === null) return { ok: false, error: CARD_MISSING_ERROR };
 
   const newBox = nextBox(box, correct === true);
+  if (!isBox(box) || !isBox(newBox)) return { ok: false, error: "This card has an invalid box" };
   await setCardBox(deckId, cardId, newBox);
 
   revalidatePath(`/decks/${deckId}`);

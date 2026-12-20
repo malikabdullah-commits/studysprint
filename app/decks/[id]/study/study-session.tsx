@@ -10,7 +10,10 @@ export type StudyCard = { id: string; front: string; back: string };
  * One pass through the deck. `cards` arrive already in study order and that
  * order is fixed for the session, so each card is shown exactly once.
  */
-export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCard[] }) {
+export function StudySession({ deckId, cards: initialCards }: { deckId: string; cards: StudyCard[] }) {
+  // Freeze the order: saving an answer refreshes the page on the server, which
+  // sends a re-sorted list; ignoring it keeps each card shown exactly once.
+  const [cards] = useState(initialCards);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [counts, setCounts] = useState({ gotIt: 0, missedIt: 0 });
